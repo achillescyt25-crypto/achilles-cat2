@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>龍與貓的浮空島 - 10大秘境挑戰版</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Zpix&family=Press+Start+2P&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            image-rendering: pixelated;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #2c3e50;
+            font-family: 'Zpix', 'Courier New', Courier, monospace;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 1150px; 
+            height: 580px;
+            background: #2d3748;
+            border: 6px solid #2d3748;
+            border-radius: 8px;
+            display: flex; 
+            box-shadow: 0 12px 24px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        #game-main-screen {
+            flex-grow: 1; 
+            height: 100%;
+            background: linear-gradient(to bottom, #4a90e2 0%, #63b3ed 60%, #90cdf4 100%);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease-in-out; 
+        }
+
+        #side-function-panel {
+            width: 320px; 
+            height: 100%;
+            background-color: #232d3f;
+            border-left: 4px solid #2d3748;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease-in-out; 
+            position: relative;
+            z-index: 50;
+        }
+
+        #side-function-panel.minimized {
+            width: 60px;
+        }
+
+        .panel-header {
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #1a202c;
+            border-bottom: 2px solid #2d3748;
+            transition: all 0.3s ease-in-out;
+        }
+        .panel-header h3 {
+            margin: 0;
+            font-size: 15px;
+            color: #fbd38d;
+            transition: opacity 0.2s;
+        }
+        
+        .toggle-panel-btn {
+            background: #4a5568;
+            color: white;
+            border: 2px solid #1a202c;
+            padding: 2px 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-family: 'Zpix', sans-serif;
+            font-size: 11px;
+            transition: all 0.3s ease-in-out;
+            white-space: nowrap;
+        }
+        .toggle-panel-btn:hover { background: #718096; }
+
+        #side-function-panel.minimized .panel-header {
+            justify-content: center; 
+            padding: 12px 4px;
+        }
+        #side-function-panel.minimized .toggle-panel-btn {
+            padding: 4px 4px;
+            font-size: 10px;
+        }
+        #side-function-panel.minimized .toggle-panel-btn .btn-text {
+            font-size: 0; 
+        }
+        #side-function-panel.minimized .toggle-panel-btn .btn-text::after {
+            content: "▶◀ 展開"; 
+            font-size: 10px;
+        }
+
+        .panel-inner-content {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 1;
+            overflow-y: auto;
+            transition: opacity 0.15s ease-in-out;
+        }
+
+        #side-function-panel.minimized .panel-inner-content,
+        #side-function-panel.minimized .panel-header h3 {
+            opacity: 0;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        #top-bar {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .pet-status-card {
+            background: rgba(45, 55, 72, 0.85);
+            border: 3px solid #4a5568;
+            border-radius: 4px;
+            padding: 8px 12px;
+            width: 210px;
+        }
+
+        .pet-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #fbd38d;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-row {
+            margin: 4px 0;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-label { width: 50px; }
+
+        .bar-container {
+            flex-grow: 1;
+            height: 10px;
+            background: #1a202c;
+            border: 1px solid #718096;
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .bar-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-size: 9px;
+            color: #fff;
+            line-height: 8px;
+            font-weight: bold;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .fill-fullness { background-color: #48bb78; }
+        .fill-happiness { background-color: #ed64a6; }
+        .fill-clean { background-color: #4299e1; }
+
+        #bond-panel {
+            background: rgba(226, 116, 151, 0.9);
+            border: 3px solid #b83280;
+            border-radius: 4px;
+            padding: 6px 12px;
+            text-align: center;
+            width: 180px;
+        }
+
+        #bond-level {
+            font-size: 14px;
+            color: #fff;
+            font-weight: bold;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        #island-scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        #main-island {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%; 
+            height: 280px;
+            background: #48bb78;
+            border-top: 8px solid #68d391;
+            border-radius: 150px / 40px;
+            box-shadow: inset 0 -15px 0 #38a169, 0 20px 0 #2f855a;
+        }
+
+        #portal {
+            position: absolute;
+            bottom: 110px;
+            right: 40px;
+            width: 80px;
+            height: 110px;
+            background: rgba(102, 126, 234, 0.3);
+            border: 5px dashed #667eea;
+            border-radius: 50% / 40%;
+            box-shadow: 0 0 15px #764ba2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            animation: pulse 1.5s infinite alternate;
+            z-index: 2;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.05); opacity: 1; }
+        }
+
+        .pet-entity { 
+            position: absolute; 
+            transition: left 2.5s linear, bottom 2.5s linear, transform 0.2s ease; 
+        }
+
+        #dragon-sprite {
+            bottom: 70px; left: 150px; width: 150px; height: 110px;
+            background: #4a5568; border: 4px solid #1a202c; border-radius: 35px 50px 20px 20px;
+            box-shadow: inset -8px -8px 0 #2d3748; z-index: 3;
+        }
+        #dragon-sprite::before {
+            content: ''; position: absolute; top: -12px; left: 20px;
+            width: 12px; height: 16px; background: #fbd38d;
+            border: 2px solid #1a202c; border-radius: 3px; transform: rotate(-15deg);
+        }
+        .dragon-tail {
+            position: absolute; right: -25px; bottom: 10px;
+            width: 40px; height: 20px; background: #4a5568;
+            border: 4px solid #1a202c; border-radius: 8px 15px 15px 8px;
+            transform-origin: left center; animation: tailWag 1.5s infinite alternate;
+        }
+        @keyframes tailWag { 0% { transform: rotate(-8deg); } 100% { transform: rotate(12deg); } }
+        .dragon-eye {
+            position: absolute; top: 22px; left: 25px; width: 12px; height: 12px;
+            background: #fff; border: 2px solid #1a202c; border-radius: 50%;
+        }
+        .dragon-eye::after { content: ''; position: absolute; top: 2px; left: 2px; width: 4px; height: 4px; background: #2b6cb0; border-radius: 50%; }
+
+        .dragon-armor-visual {
+            position: absolute; top: 30px; left: 45px; width: 70px; height: 45px;
+            border: 3px solid #ffd700; background: #ecc94b; border-radius: 10px;
+            box-shadow: inset -3px -3px 0 #d69e2e; display: none; opacity: 0.85;
+        }
+        .dragon-weapon-visual {
+            position: absolute; top: -18px; left: 55px; width: 12px; height: 22px;
+            background: #e53e3e; border: 2px solid #1a202c; clip-path: polygon(50% 0%, 100% 100%, 0% 100%); display: none;
+        }
+
+        #cat-sprite {
+            bottom: 110px; left: 350px; width: 42px; height: 38px;
+            background: #ed8936; border: 3px solid #1a202c; border-radius: 10px 10px 5px 5px;
+            box-shadow: inset -4px -4px 0 #dd6b20; z-index: 4;
+        }
+        #cat-sprite::before, #cat-sprite::after {
+            content: ''; position: absolute; top: -7px; width: 0; height: 0;
+            border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid #ed8936;
+        }
+        #cat-sprite::before { left: 4px; } #cat-sprite::after { right: 4px; }
+        .cat-eye { position: absolute; top: 10px; left: 8px; width: 5px; height: 5px; background: #000; border-radius: 50%; box-shadow: 15px 0 0 #000; }
+        .cat-crown {
+            position: absolute; top: -11px; left: 13px; width: 11px; height: 6px; background: #ecc94b;
+            clip-path: polygon(0% 100%, 0% 0%, 25% 60%, 50% 0%, 75% 60%, 100% 0%, 100% 100%);
+        }
+        
+        .cat-weapon-visual {
+            position: absolute; bottom: 2px; left: -5px; width: 12px; height: 12px;
+            background: #e53e3e; border: 1px solid #000; border-radius: 50%; display: none;
+            box-shadow: 34px 0 0 #e53e3e;
+        }
+        .cat-armor-visual {
+            position: absolute; top: 14px; left: 6px; width: 25px; height: 14px;
+            border: 2px solid #4a5568; background: #718096; border-radius: 4px; display: none;
+        }
+
+        .face-left { transform: scaleX(-1); }
+        .face-right { transform: scaleX(1); }
+
+        .bubble {
+            position: absolute; background: white; color: #1a202c; padding: 4px 8px;
+            border-radius: 6px; font-size: 11px; border: 2px solid #1a202c; opacity: 0;
+            transition: opacity 0.3s ease, top 0.3s, left 0.3s; pointer-events: none; z-index: 100; white-space: nowrap;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+        }
+        .bubble::after {
+            content: ''; position: absolute; bottom: -8px; left: 15px;
+            border-width: 8px 8px 0; border-style: solid; border-color: white transparent;
+        }
+
+        .btn-group { display: flex; flex-direction: column; gap: 4px; background: rgba(26, 32, 44, 0.5); padding: 6px; border-radius: 4px; width: 100%; }
+        .group-title { font-size: 12px; color: #a0aec0; text-align: center; margin-bottom: 2px; font-weight: bold;}
+        
+        button {
+            background: #4a5568; color: white; border: 2px solid #1a202c; border-radius: 4px;
+            padding: 6px 12px; font-family: 'Zpix', sans-serif; font-size: 12px; cursor: pointer;
+            box-shadow: inset -2px -2px 0 #2d3748; transition: transform 0.1s;
+            text-align: left;
+        }
+        button:hover { background: #718096; }
+        button:active { transform: translate(1px, 1px); box-shadow: none; }
+        
+        #log-screen { width: 100%; background: #1a202c; border: 2px solid #4a5568; border-radius: 4px; padding: 6px; font-size: 11px; height: 80px; overflow-y: auto; }
+        .log-entry { margin-bottom: 3px; color: #68d391; }
+        .log-alert { color: #f6e05e; }
+
+        /* 秘境選擇浮窗 */
+        #quest-selector-screen {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 480px; background: #1a202c; border: 4px solid #667eea; border-radius: 6px;
+            padding: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.7); z-index: 250; display: none;
+        }
+        .quest-list {
+            max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 10px;
+        }
+        .quest-card {
+            background: #2d3748; border: 2px solid #4a5568; padding: 8px 12px; border-radius: 4px;
+            display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.2s;
+        }
+        .quest-card:hover { border-color: #667eea; background: #3b4961; }
+        .quest-name { font-size: 13px; font-weight: bold; color: #fbd38d; }
+        .quest-meta { font-size: 10px; color: #cbd5e0; margin-top: 2px; }
+
+        #adventure-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, #1a202c 0%, #2d3748 100%);
+            z-index: 200; display: none; flex-direction: column;
+        }
+
+        #battle-header { display: flex; justify-content: space-between; padding: 15px; width: 100%; z-index: 210; }
+        .battle-hp-card { background: rgba(0,0,0,0.7); border: 2px solid #cbd5e0; padding: 8px 15px; border-radius: 4px; width: 220px; }
+        .hp-bar-outer { width: 100%; height: 14px; background: #1a202c; border: 1px solid #fff; margin-top: 5px; }
+        .hp-bar-inner { height: 100%; width: 100%; transition: width 0.2s; }
+
+        #battle-stage {
+            flex-grow: 1; width: 100%; position: relative;
+            background: linear-gradient(to bottom, #2c5282 0%, #2b6cb0 70%, #2f855a 71%, #276749 100%);
+            overflow: hidden; transition: background 0.5s ease;
+        }
+
+        #battle-team { position: absolute; bottom: 40px; left: 80px; width: 200px; height: 150px; transition: all 0.2s; }
+        #battle-dragon {
+            position: absolute; bottom: 0; left: 0; width: 120px; height: 90px;
+            background: #4a5568; border: 3px solid #1a202c; border-radius: 30px 40px 10px 10px;
+        }
+        #battle-cat {
+            position: absolute; bottom: 85px; left: 30px; width: 35px; height: 30px;
+            background: #ed8936; border: 2px solid #1a202c; border-radius: 8px 8px 4px 4px; transition: all 0.2s;
+        }
+        #battle-cat::before {
+            content: ''; position: absolute; top: -10px; left: 10px; width: 10px; height: 6px; background: #ecc94b;
+            clip-path: polygon(0% 100%, 0% 0%, 50% 60%, 100% 0%, 100% 100%);
+        }
+
+        #battle-enemy {
+            position: absolute; bottom: 40px; right: 100px; width: 90px; height: 80px;
+            border: 4px solid #1a202c; border-radius: 50% 50% 30% 30%;
+            animation: slimeBounce 0.6s infinite alternate; transition: all 0.2s;
+        }
+        @keyframes slimeBounce { 0% { transform: scaleY(1); } 100% { transform: scaleY(0.85) translateY(10px); } }
+        .enemy-eye { position: absolute; top: 30px; left: 20px; width: 8px; height: 8px; background: #e53e3e; border-radius: 50%; box-shadow: 25px 0 0 #e53e3e; }
+
+        #effect-fire {
+            position: absolute; bottom: 70px; left: 190px; width: 0px; height: 35px;
+            background: linear-gradient(to right, #ecc94b, #f6e05e, #e53e3e);
+            border-radius: 0 20px 20px 0; opacity: 0; transition: width 0.1s ease; z-index: 10;
+        }
+        #effect-claw {
+            position: absolute; bottom: 80px; right: 160px; width: 60px; height: 60px;
+            border-left: 5px solid #fff; border-right: 5px solid #fff; opacity: 0;
+            transform: rotate(35deg); transition: opacity 0.1s; z-index: 11;
+        }
+
+        #battle-footer { height: 140px; background: #1a202c; border-top: 4px solid #4a5568; display: flex; padding: 10px; gap: 15px; }
+        #battle-log { flex-grow: 1; background: #2d3748; border: 2px solid #4a5568; border-radius: 4px; padding: 8px; font-size: 13px; overflow-y: auto; color: #e2e8f0; line-height: 1.5; }
+        #battle-actions { width: 240px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+        .btn-attack { background: #e53e3e; font-weight: bold; font-size: 14px; border-color: #742a2a; text-align: center; }
+        .btn-attack:hover { background: #c53030; }
+        .btn-attack:disabled { background: #718096; cursor: not-allowed; }
+
+        #shop-screen {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 420px; background: #2d3748; border: 4px solid #ed8936; border-radius: 6px;
+            padding: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.6); z-index: 300; display: none;
+        }
+        .shop-header { display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: bold; border-bottom: 2px dashed #ed8936; padding-bottom: 6px;}
+        .shop-item-row { display: flex; justify-content: space-between; align-items: center; background: #1a202c; margin-bottom: 6px; padding: 6px 10px; border-radius: 4px; font-size: 12px;}
+        .shop-buy-btn { background: #ed8936; font-size: 11px; padding: 3px 8px; box-shadow: none; border-color:#dd6b20; }
+        .shop-buy-btn:hover { background: #f6e05e; color: #000; }
+
+        .equip-grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(26, 32, 44, 0.4); padding: 6px; border-radius: 4px; }
+        .equip-slot { background: #1a202c; border: 2px solid #4a5568; border-radius: 4px; padding: 6px 4px; font-size: 10px; text-align: center; line-height: 1.3; }
+        
+        .batch-smelt-box {
+            background: #111622;
+            border: 2px solid #ed8936;
+            border-radius: 4px;
+            padding: 6px;
+            margin-bottom: 2px;
+            font-size: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .batch-filters {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .batch-filters label {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            cursor: pointer;
+        }
+        .lbl-royal { color: #f6e05e; font-weight: bold; text-shadow: 0 0 1px #d69e2e; }
+
+        .btn-batch-smelt {
+            background: #ed8936;
+            border-color: #dd6b20;
+            color: #fff;
+            text-align: center;
+            font-size: 11px;
+            padding: 4px;
+            font-weight: bold;
+            border-radius: 3px;
+            width: 100%;
+        }
+        .btn-batch-smelt:hover { background: #f6ad55; }
+
+        .bag-scroll-wrapper {
+            max-height: 160px; 
+            overflow-y: auto; 
+            background: rgba(20, 26, 38, 0.6); 
+            padding: 6px; 
+            border-radius: 4px;
+            border: 1px solid #2d3748;
+        }
+        .bag-grid-container { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 6px; 
+        }
+        .bag-slot { 
+            height: 50px; 
+            background: #111622; 
+            border: 2px solid #4a5568; 
+            border-radius: 4px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            font-size: 10px; 
+            cursor: pointer; 
+            text-align: center; 
+            overflow: hidden; 
+            padding: 2px; 
+            position: relative;
+        }
+        .bag-slot:hover { border-color: #cbd5e0; background: #1a202c; }
+
+        .rarity-普通 { border-color: #cbd5e0; color: #fff; }
+        .rarity-良好 { border-color: #4299e1; color: #63b3ed; font-weight: bold; }
+        .rarity-精緻 { border-color: #9f7aea; color: #b794f4; font-weight: bold; }
+        .rarity-高級 { border-color: #ed8936; color: #f6ad55; font-weight: bold; }
+        .rarity-皇家 { border-color: #d69e2e; color: #f6e05e; font-weight: bold; text-shadow: 0 0 2px #ecc94b; animation: royalGlow 1s infinite alternate; }
+        @keyframes royalGlow { 0% { box-shadow: inset 0 0 2px #d69e2e; } 100% { box-shadow: inset 0 0 8px #f6e05e; } }
+
+        #item-modal {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 290px; background: #1a202c; border: 3px solid #718096; border-radius: 6px;
+            padding: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.8); z-index: 400; display: none; text-align: center;
+        }
+        .modal-buttons { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+        .modal-btn { padding: 4px 12px; font-size: 12px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    
+    <div id="game-main-screen">
+        
+        <div id="top-bar">
+            <div class="pet-status-card">
+                <div class="pet-name">🐱 貓咪 Momo <span style="font-size:10px; color:#a0aec0;">老大</span></div>
+                <div class="stat-row">
+                    <span class="stat-label">飽食度</span>
+                    <div class="bar-container"><div id="cat-full" class="bar-fill fill-fullness"></div><div id="cat-full-txt" class="bar-text">0/100</div></div>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">心情值</span>
+                    <div class="bar-container"><div id="cat-happy" class="bar-fill fill-happiness"></div><div id="cat-happy-txt" class="bar-text">0/100</div></div>
+                </div>
+            </div>
+
+            <div id="bond-panel">
+                <div style="font-size:11px;">💖 龍貓親密羈絆</div>
+                <div id="bond-level">LV.1 歡喜冤家</div>
+                <div class="bar-container" style="height:6px; margin-top:4px;">
+                    <div id="bond-fill" class="bar-fill" style="background:#b83280; width:0%;"></div>
+                </div>
+                <div style="font-size:11px; margin-top:4px; color:#ffd700;">🪙 金幣: <span id="gold-display">150</span></div>
+            </div>
+
+            <div class="pet-status-card">
+                <div class="pet-name">🐲 大龍 Barnaby <span style="font-size:10px; color:#a0aec0;">馱獸</span></div>
+                <div class="stat-row">
+                    <span class="stat-label">飽食度</span>
+                    <div class="bar-container"><div id="dragon-full" class="bar-fill fill-fullness"></div><div id="dragon-full-txt" class="bar-text">0/100</div></div>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">清潔度</span>
+                    <div class="bar-container"><div id="dragon-clean" class="bar-fill fill-clean"></div><div id="dragon-clean-txt" class="bar-text">0/100</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="island-scene">
+            <div id="main-island">
+                <div id="portal" onclick="openQuestSelector()">
+                    <div style="font-size:13px; text-align:center; font-weight:bold; text-shadow:1px 1px 0 #000;">時空<br>裂縫</div>
+                    <div style="font-size:9px; color:#68d391;">10大秘境</div>
+                </div>
+                
+                <div id="dragon-sprite" class="pet-entity face-right">
+                    <div class="dragon-eye"></div>
+                    <div class="dragon-tail"></div>
+                    <div id="visual-dragon-weapon" class="dragon-weapon-visual"></div>
+                    <div id="visual-dragon-armor" class="dragon-armor-visual"></div>
+                </div>
+                
+                <div id="cat-sprite" class="pet-entity face-right">
+                    <div class="cat-crown"></div>
+                    <div class="cat-eye"></div>
+                    <div id="visual-cat-weapon" class="cat-weapon-visual"></div>
+                    <div id="visual-cat-armor" class="cat-armor-visual"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="dragon-bubble" class="bubble"></div>
+        <div id="cat-bubble" class="bubble"></div>
+
+        <div id="quest-selector-screen">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px dashed #667eea; padding-bottom:6px;">
+                <span style="font-size:15px; font-weight:bold; color:#e2e8f0;">🌌 選擇探索星域秘境</span>
+                <span style="color:#fc8181; cursor:pointer; font-size:13px;" onclick="closeQuestSelector()">[關閉]</span>
+            </div>
+            <div class="quest-list" id="quest-list-container"></div>
+        </div>
+
+        <div id="adventure-screen">
+            <div id="battle-header">
+                <div class="battle-hp-card">
+                    <div style="font-size:14px; color:#fbd38d; display:flex; justify-content:space-between;">
+                        <span>💪 龍貓聯軍</span>
+                        <span id="battle-buff-info" style="font-size:10px; color:#68d391;"></span>
+                    </div>
+                    <div class="hp-bar-outer"><div id="player-hp" class="hp-bar-inner" style="background:#48bb78;"></div></div>
+                    <div id="player-hp-txt" style="font-size:11px; text-align:right; margin-top:2px;">100 / 100</div>
+                </div>
+                <div id="adventure-title-text" style="font-size:16px; font-weight:bold; color:#ecc94b; text-shadow:2px 2px 0 #000; align-self:center; text-align:center; max-width:400px;">秘境探索</div>
+                <div class="battle-hp-card">
+                    <div id="enemy-name" style="font-size:14px; color:#fc8181;">野生怪物</div>
+                    <div class="hp-bar-outer"><div id="enemy-hp" class="hp-bar-inner" style="background:#e53e3e;"></div></div>
+                    <div id="enemy-hp-txt" style="font-size:11px; text-align:right; margin-top:2px;">150 / 150</div>
+                </div>
+            </div>
+
+            <div id="battle-stage">
+                <div id="battle-team">
+                    <div id="battle-dragon">
+                        <div class="dragon-eye" style="top:15px; left:20px;"></div>
+                        <div id="b-visual-dragon-weapon" class="dragon-weapon-visual"></div>
+                        <div id="b-visual-dragon-armor" class="dragon-armor-visual" style="top:25px; left:30px; width:60px; height:40px;"></div>
+                    </div>
+                    <div id="battle-cat">
+                        <div id="b-visual-cat-weapon" class="cat-weapon-visual"></div>
+                        <div id="b-visual-cat-armor" class="cat-armor-visual" style="top:10px; left:4px;"></div>
+                    </div>
+                </div>
+                <div id="effect-fire"></div>
+                <div id="effect-claw"></div>
+                <div id="battle-enemy"><div class="enemy-eye"></div></div>
+            </div>
+
+            <div id="battle-footer">
+                <div id="battle-log"></div>
+                <div id="battle-actions">
+                    <button id="btn-combo" class="btn-attack" onclick="playerAttackCombo()">🔥 噴火貓爪連擊！</button>
+                    <button id="btn-escape" style="background:#4a5568; text-align:center;" onclick="exitBattle(false)">🏳️ 撤退回島</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="shop-screen">
+            <div class="shop-header">
+                <span>🏪 浮空島神秘補給商店</span>
+                <span style="color:#ecc94b; cursor:pointer;" onclick="closeShop()">[X]</span>
+            </div>
+            <div id="shop-items-list"></div>
+        </div>
+
+        <div id="item-modal">
+            <div id="modal-item-name" style="font-weight:bold; font-size:14px; margin-bottom:6px;">裝備名稱</div>
+            <div id="modal-item-desc" style="font-size:11px; color:#e2e8f0; margin-bottom:12px; text-align:left; background:#111622; padding:8px; border-radius:4px; line-height:1.4;">屬性資訊</div>
+            <div class="modal-buttons">
+                <button class="modal-btn" style="background:#48bb78; border-color:#2f855a;" onclick="equipSelectedBagItem()">裝備上身</button>
+                <button class="modal-btn" style="background:#ed8936; border-color:#dd6b20;" onclick="smeltSelectedBagItem()">熔煉金幣</button>
+                <button class="modal-btn" style="background:#4a5568;" onclick="closeItemModal()">取消</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="side-function-panel">
+        <div class="panel-header">
+            <h3>控制面板</h3>
+            <button class="toggle-panel-btn" id="togglePanelBtn"><span class="btn-text">◀▶ 收折</span></button>
+        </div>
+        
+        <div class="panel-inner-content">
+            <div class="btn-group">
+                <div class="group-title">⚔️ 寵物當前裝備</div>
+                <div class="equip-grid-container">
+                    <div class="equip-slot rarity-普通" id="slot-cat-weapon">🐱武器: 拳頭</div>
+                    <div class="equip-slot rarity-普通" id="slot-cat-armor">🐱防具: 毛皮</div>
+                    <div class="equip-slot rarity-普通" id="slot-dragon-weapon">🐲武器: 吐息</div>
+                    <div class="equip-slot rarity-普通" id="slot-dragon-armor">🐲防具: 龍鱗</div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <div class="group-title" id="bag-count-title">🎒 戰利品背包 (0 件)</div>
+                
+                <div class="batch-smelt-box">
+                    <div class="batch-filters">
+                        <label><input type="checkbox" id="chk-普通" checked> 普通</label>
+                        <label><input type="checkbox" id="chk-良好"> 良好</label>
+                        <label><input type="checkbox" id="chk-精緻"> 精緻</label>
+                        <label><input type="checkbox" id="chk-高級"> 高級</label>
+                        <label class="lbl-royal"><input type="checkbox" id="chk-皇家"> 👑皇家</label>
+                    </div>
+                    <button class="btn-batch-smelt" onclick="batchSmeltItems()">✨ 一鍵批量熔煉選中品級</button>
+                </div>
+
+                <div class="bag-scroll-wrapper">
+                    <div class="bag-grid-container" id="bag-container"></div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <div class="group-title">照顧寵物選項</div>
+                <div style="display:flex; gap:4px; margin-bottom:2px;">
+                    <button style="flex:1; padding:4px;" onclick="feedCat()">🥫 餵貓</button>
+                    <button style="flex:1; padding:4px;" onclick="playCat()">✨ 玩耍</button>
+                    <button style="flex:1; padding:4px;" onclick="feedDragon()">💎 餵龍</button>
+                    <button style="flex:1; padding:4px;" onclick="brushDragon()">🧹 刷洗</button>
+                </div>
+                <button style="background:#b83280; text-align:center; padding:4px;" onclick="triggerInteraction()">💕 觸發互動連動</button>
+            </div>
+
+            <div class="btn-group">
+                <button style="background:#ed8936; border-color:#dd6b20; text-align:center; padding:5px;" onclick="openShop()">🏪 開啟補給商店</button>
+            </div>
+            
+            <div class="group-title" style="text-align:left;">📜 歷史日誌</div>
+            <div id="log-screen"><div class="log-entry">【系統】浮空島十大傳奇秘境地圖包已安裝完畢！</div></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const state = {
+        cat: { fullness: 75, happiness: 65, currentX: 350, currentY: 110 },
+        dragon: { fullness: 80, clean: 70, currentX: 150, currentY: 70 },
+        bond: { level: 1, xp: 0, nextXp: 100 },
+        gold: 200, 
+        equipment: { catWeapon: null, catArmor: null, dragonWeapon: null, dragonArmor: null },
+        bag: [] 
+    };
+
+    let selectedBagIndex = null; 
+
+    let battleState = { 
+        playerHp: 100, playerMaxHp: 100, enemyHp: 150, enemyMaxHp: 150, 
+        isPlayerTurn: true, currentQuestType: 0, inBattle: false, enemyBaseDmg: 15
+    };
+
+    const statLabels = {
+        dmg: "⚔️ 基礎傷害",
+        hp: "❤️ 基礎生命",
+        crit: "💥 暴擊機率",
+        vamp: "🩸 攻擊吸血",
+        dodge: "💨 靈巧閃避",
+        goldBonus: "🪙 金幣加成"
+    };
+
+    const subStatsPool = [
+        { key: "crit", label: "暴擊機率", unit: "%", min: 3, max: 12 },
+        { key: "vamp", label: "攻擊吸血", unit: "%", min: 2, max: 8 },
+        { key: "dodge", label: "靈巧閃避", unit: "%", min: 3, max: 10 },
+        { key: "goldBonus", label: "金幣加成", unit: "%", min: 5, max: 20 }
+    ];
+
+    const bondTitles = { 1: "LV.1 歡喜冤家", 2: "LV.2 逐漸習慣", 3: "LV.3 溫馨同居", 4: "LV.4 頂級主子", 5: "LV.5 生死相隨" };
+
+    const raritySettings = {
+        "普通": { color: "#cbd5e0", text: "普通", multiplier: 1.0, subStatsCount: 0, chance: 0.40, price: 10 },
+        "良好": { color: "#63b3ed", text: "良好", multiplier: 1.4, subStatsCount: 1, chance: 0.30, price: 25 },
+        "精緻": { color: "#9f7aea", text: "精緻", multiplier: 2.0, subStatsCount: 1, chance: 0.18, price: 50 },
+        "高級": { color: "#ed8936", text: "高級", multiplier: 3.0, subStatsCount: 2, chance: 0.09, price: 100 },
+        "皇家": { color: "#f6e05e", text: "👑 皇家", multiplier: 5.0, subStatsCount: 3, chance: 0.03, price: 300 }
+    };
+
+    // 10大秘境關卡靜態資料庫
+    const worldsConfig = [
+        { id: 1, name: "微風平原之墓", boss: "黏糊糊青苔史萊姆", req: "Lv.1 入門", hp: 110, dmg: 10, gold: 50 },
+        { id: 2, name: "螢光蕈菇秘林", boss: "孢子寄生瘋狂寄居蟹", req: "Lv.3 熟練", hp: 180, dmg: 16, gold: 80 },
+        { id: 3, name: "咆哮熔岩古道", boss: "地心烈焰火精靈", req: "Lv.6 精英", hp: 280, dmg: 24, gold: 120 },
+        { id: 4, name: "遺忘沉船廢墟", boss: "深海溺斃怨靈幽魂", req: "Lv.10 冒險者", hp: 420, dmg: 35, gold: 180 },
+        { id: 5, name: "失落蒸汽工廠", boss: "過載發熱機械防衛巨蜂", req: "Lv.15 專家", hp: 600, dmg: 48, gold: 260 },
+        { id: 6, name: "極寒晶凍裂谷", boss: "霜凍萬年寒冰猛犸", req: "Lv.22 大師", hp: 850, dmg: 65, gold: 380 },
+        { id: 7, name: "荒漠枯骨神殿", boss: "不死诅咒法老乾屍", req: "Lv.30 傳奇", hp: 1200, dmg: 88, gold: 550 },
+        { id: 8, name: "雷鳴雲海浮島", boss: "風暴核心雷霆幻影獸", req: "Lv.40 史詩", hp: 1700, dmg: 120, gold: 800 },
+        { id: 9, name: "虛空吞噬裂縫", boss: "觸手星界古神投影", req: "Lv.55 神話", hp: 2400, dmg: 165, gold: 1200 },
+        { id: 10, name: "諸神寂滅王座", boss: "【終焉之神】滅世機械黑龍", req: "Lv.75 傲世", hp: 4000, dmg: 240, gold: 2000 }
+    ];
+
+    const baseItemTemplates = [
+        { name: "貓薄荷爪套", type: "catWeapon", baseStat: "dmg", baseVal: 10, prefixes: ["鋒利的", "合金", "幻影", "爆裂"] },
+        { name: "金鈴鐺肉墊", type: "catWeapon", baseStat: "dmg", baseVal: 12, prefixes: ["幸運的", "附魔", "回音", "聖光"] },
+        { name: "紙箱輕裝甲", type: "catArmor", baseStat: "hp", baseVal: 50, prefixes: ["厚實的", "碳纖維", "隱形", "保溫"] },
+        { name: "小魚乾護體", type: "catArmor", baseStat: "hp", baseVal: 65, prefixes: ["美味的", "風乾", "硬質", "黃金"] },
+        { name: "烈焰晶角尖", type: "dragonWeapon", baseStat: "dmg", baseVal: 22, prefixes: ["熾熱的", "高壓", "雷霆", "滅世"] },
+        { name: "黑曜石翼刃", type: "dragonWeapon", baseStat: "dmg", baseVal: 26, prefixes: ["銳利的", "合金", "重型", "暗影"] },
+        { name: "火山熔岩甲", type: "dragonArmor", baseStat: "hp", baseVal: 120, prefixes: ["耐熱的", "鈦金", "守護者", "不滅"] },
+        { name: "浮空鋼板盾", type: "dragonArmor", baseStat: "hp", baseVal: 150, prefixes: ["沉重的", "磁浮", "反重力", "泰坦"] }
+    ];
+
+    const shopItemsConfig = [
+        { name: "極品貓罐頭", price: 30, action: "feedCat", desc: "飽食度+30，心情值+15" },
+        { name: "進口逗貓棒", price: 20, action: "playCat", desc: "心情值+40" },
+        { name: "高純火晶石", price: 40, action: "feedDragon", desc: "飽食度+40，清潔度-10" },
+        { name: "進階鋼絲刷", price: 15, action: "brushDragon", desc: "清潔度+40，心情值+5" }
+    ];
+
+    function init() {
+        setupSidePanelToggle();
+        refreshStatsUI();
+        renderBagGrid();
+        startRoamingAI();
+        appendLog("【系統】浮空島無限背包模式正式啟動！");
+    }
+
+    function setupSidePanelToggle() {
+        const btn = document.getElementById('togglePanelBtn');
+        const panel = document.getElementById('side-function-panel');
+        btn.addEventListener('click', () => {
+            panel.classList.toggle('minimized');
+        });
+    }
+
+    function refreshStatsUI() {
+        document.getElementById('cat-full').style.width = `${state.cat.fullness}%`;
+        document.getElementById('cat-full-txt').innerText = `${state.cat.fullness}/100`;
+        document.getElementById('cat-happy').style.width = `${state.cat.happiness}%`;
+        document.getElementById('cat-happy-txt').innerText = `${state.cat.happiness}/100`;
+
+        document.getElementById('dragon-full').style.width = `${state.dragon.fullness}%`;
+        document.getElementById('dragon-full-txt').innerText = `${state.dragon.fullness}/100`;
+        document.getElementById('dragon-clean').style.width = `${state.dragon.clean}%`;
+        document.getElementById('dragon-clean-txt').innerText = `${state.dragon.clean}/100`;
+
+        document.getElementById('bond-level').innerText = bondTitles[state.bond.level] || `LV.${state.bond.level} 神之默契`;
+        const bondPercent = (state.bond.xp / state.bond.nextXp) * 100;
+        document.getElementById('bond-fill').style.width = `${bondPercent}%`;
+        document.getElementById('gold-display').innerText = state.gold;
+
+        updateEquipSlotDisplay('slot-cat-weapon', state.equipment.catWeapon, "🐱武器: 拳頭");
+        updateEquipSlotDisplay('slot-cat-armor', state.equipment.catArmor, "🐱防具: 毛皮");
+        updateEquipSlotDisplay('slot-dragon-weapon', state.equipment.dragonWeapon, "🐲武器: 吐息");
+        updateEquipSlotDisplay('slot-dragon-armor', state.equipment.dragonArmor, "🐲防具: 龍鱗");
+
+        document.getElementById('visual-cat-weapon').style.display = state.equipment.catWeapon ? 'block' : 'none';
+        document.getElementById('visual-cat-armor').style.display = state.equipment.catArmor ? 'block' : 'none';
+        document.getElementById('visual-dragon-weapon').style.display = state.equipment.dragonWeapon ? 'block' : 'none';
+        document.getElementById('visual-dragon-armor').style.display = state.equipment.dragonArmor ? 'block' : 'none';
+        
+        document.getElementById('b-visual-cat-weapon').style.display = state.equipment.catWeapon ? 'block' : 'none';
+        document.getElementById('b-visual-cat-armor').style.display = state.equipment.catArmor ? 'block' : 'none';
+        document.getElementById('b-visual-dragon-weapon').style.display = state.equipment.dragonWeapon ? 'block' : 'none';
+        document.getElementById('b-visual-dragon-armor').style.display = state.equipment.dragonArmor ? 'block' : 'none';
+    }
+
+    function updateEquipSlotDisplay(elementId, item, defaultText) {
+        const slot = document.getElementById(elementId);
+        slot.className = "equip-slot"; 
+        if (item) {
+            slot.classList.add(`rarity-${item.rarity}`);
+            const prefix = item.type.startsWith('cat') ? "🐱" : "🐲";
+            const typeLabel = item.type.endsWith('Weapon') ? "武" : "防";
+            slot.innerText = `${prefix}${typeLabel}:${item.name}`;
+        } else {
+            slot.classList.add('rarity-普通');
+            slot.innerText = defaultText;
+        }
+    }
+
+    function appendLog(text, isAlert = false) {
+        const screen = document.getElementById('log-screen');
+        const div = document.createElement('div');
+        div.className = isAlert ? 'log-entry log-alert' : 'log-entry';
+        div.innerText = text;
+        screen.appendChild(div);
+        screen.scrollTop = screen.scrollHeight;
+    }
+
+    function openQuestSelector() {
+        if(battleState.inBattle) return;
+        const container = document.getElementById('quest-list-container');
+        container.innerHTML = '';
+        
+        worldsConfig.forEach(world => {
+            const card = document.createElement('div');
+            card.className = 'quest-card';
+            card.onclick = () => selectAndLaunchQuest(world.id);
+            card.innerHTML = `
+                <div>
+                    <div class="quest-name">第 ${world.id} 秘境: ${world.name}</div>
+                    <div class="quest-meta">👹 首領: ${world.boss} | 建議: ${world.req}</div>
+                </div>
+                <div style="text-align:right; font-size:11px; color:#68d391;">
+                    ❤️ 血量: ${world.hp}<br>🪙 基礎賞金: ${world.gold}
+                </div>
+            `;
+            container.appendChild(card);
+        });
+        
+        document.getElementById('quest-selector-screen').style.display = 'block';
+    }
+
+    function closeQuestSelector() {
+        document.getElementById('quest-selector-screen').style.display = 'none';
+    }
+
+    function selectAndLaunchQuest(questId) {
+        closeQuestSelector();
+        enterBattleStage(questId);
+    }
+
+    function generateRandomEquipment() {
+        const template = baseItemTemplates[Math.floor(Math.random() * baseItemTemplates.length)];
+        let rarity = "普通";
+        const rand = Math.random();
+        let cumulative = 0;
+        
+        const rarities = Object.keys(raritySettings);
+        for (let r of rarities) {
+            cumulative += raritySettings[r].chance;
+            if (rand <= cumulative) {
+                rarity = r;
+                break;
+            }
+        }
+
+        const config = raritySettings[rarity];
+        const prefix = template.prefixes[Math.floor(Math.random() * template.prefixes.length)];
+        const finalName = `${prefix}${template.name}`;
+
+        const fluctuation = 0.9 + Math.random() * 0.2; 
+        const mainStatVal = Math.floor(template.baseVal * config.multiplier * fluctuation);
+
+        let subStats = [];
+        let poolCopy = [...subStatsPool];
+        for (let i = 0; i < config.subStatsCount; i++) {
+            if (poolCopy.length === 0) break;
+            const index = Math.floor(Math.random() * poolCopy.length);
+            const statMeta = poolCopy.splice(index, 1)[0];
+            const statVal = Math.floor((statMeta.min + Math.random() * (statMeta.max - statMeta.min)) * (config.multiplier * 0.8));
+            subStats.push({ key: statMeta.key, label: statMeta.label, val: statVal, unit: statMeta.unit });
+        }
+
+        return {
+            name: finalName,
+            type: template.type,
+            rarity: rarity,
+            mainStat: template.baseStat,
+            mainVal: mainStatVal,
+            subStats: subStats,
+            price: Math.floor(config.price * fluctuation)
+        };
+    }
+
+    function renderBagGrid() {
+        const container = document.getElementById('bag-container');
+        container.innerHTML = '';
+        
+        document.getElementById('bag-count-title').innerText = `🎒 戰利品背包 (${state.bag.length} 件)`;
+
+        const minSlots = 12;
+        const totalSlotsToRender = Math.max(minSlots, state.bag.length);
+
+        for (let i = 0; i < totalSlotsToRender; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'bag-slot';
+            
+            if (state.bag[i]) {
+                const item = state.bag[i];
+                slot.classList.add(`rarity-${item.rarity}`);
+                slot.innerHTML = `<span style="font-size:9px;">${item.rarity}</span><br><b>${item.name.substring(0,4)}</b>`;
+                slot.onclick = () => openItemModal(i);
+            } else {
+                slot.classList.add('rarity-普通');
+                slot.style.opacity = 0.4;
+                slot.innerText = '-';
+            }
+            container.appendChild(slot);
+        }
+    }
+
+    function pushToBag(item) {
+        state.bag.push(item);
+        renderBagGrid();
+        return true;
+    }
+
+    function openItemModal(index) {
+        selectedBagIndex = index;
+        const item = state.bag[index];
+        if (!item) return;
+
+        document.getElementById('modal-item-name').innerText = `【${item.rarity}】${item.name}`;
+        document.getElementById('modal-item-name').className = `rarity-${item.rarity}`;
+        
+        let desc = `${statLabels[item.mainStat]} : +${item.mainVal}\n`;
+        if (item.subStats.length > 0) {
+            desc += `\n✨ 附加神裝副屬性:\n`;
+            item.subStats.forEach(s => {
+                desc += ` • ${s.label} +${s.val}${s.unit}\n`;
+            });
+        }
+        desc += `\n💰 熔煉回收價值: ${item.price} 金幣`;
+        document.getElementById('modal-item-desc').innerText = desc;
+        document.getElementById('item-modal').style.display = 'block';
+    }
+
+    function closeItemModal() {
+        document.getElementById('item-modal').style.display = 'none';
+        selectedBagIndex = null;
+    }
+
+    function equipSelectedBagItem() {
+        if (selectedBagIndex === null) return;
+        const item = state.bag[selectedBagIndex];
+        
+        const currentEquip = state.equipment[item.type];
+        state.equipment[item.type] = item;
+        
+        if (currentEquip) {
+            state.bag[selectedBagIndex] = currentEquip;
+            appendLog(`【裝備】換下了 [${currentEquip.name}]，裝備了 [${item.name}]`);
+        } else {
+            state.bag.splice(selectedBagIndex, 1);
+            appendLog(`【裝備】成功裝備上身：[${item.name}]`);
+        }
+        
+        closeItemModal();
+        refreshStatsUI();
+        renderBagGrid();
+    }
+
+    function smeltSelectedBagItem() {
+        if (selectedBagIndex === null) return;
+        const item = state.bag[selectedBagIndex];
+        gainGold(item.price);
+        appendLog(`【熔煉】將 [${item.name}] 投入高溫熔爐，提取了 ${item.price} 枚金幣！`);
+        state.bag.splice(selectedBagIndex, 1);
+        closeItemModal();
+        refreshStatsUI();
+        renderBagGrid();
+    }
+
+    function batchSmeltItems() {
+        const filters = {
+            "普通": document.getElementById('chk-普通').checked,
+            "良好": document.getElementById('chk-良好').checked,
+            "精緻": document.getElementById('chk-精緻').checked,
+            "高級": document.getElementById('chk-高級').checked,
+            "皇家": document.getElementById('chk-皇家').checked
+        };
+
+        let smeltedCount = 0;
+        let totalEarnings = 0;
+        
+        for (let i = state.bag.length - 1; i >= 0; i--) {
+            const item = state.bag[i];
+            if (filters[item.rarity]) {
+                totalEarnings += item.price;
+                smeltedCount++;
+                state.bag.splice(i, 1);
+            }
+        }
+
+        if (smeltedCount > 0) {
+            gainGold(totalEarnings);
+            appendLog(`【智能批量熔煉】一鍵粉碎了 ${smeltedCount} 件指定品級裝備，共入帳 ${totalEarnings} 金幣！`, true);
+            renderBagGrid();
+            refreshStatsUI();
+        } else {
+            appendLog("【系統】沒有找到符合勾選過濾條件的戰利品裝備。", true);
+        }
+    }
+
+    function gainGold(amount) {
+        state.gold += amount;
+        document.getElementById('gold-display').innerText = state.gold;
+    }
+
+    function addBondXp(amount) {
+        state.bond.xp += amount;
+        if (state.bond.xp >= state.bond.nextXp) {
+            state.bond.xp -= state.bond.nextXp;
+            state.bond.level++;
+            state.bond.nextXp = Math.floor(state.bond.nextXp * 1.5);
+            appendLog(`🎉【羈絆升級】龍貓之間的親密度突破！當前階級：${bondTitles[state.bond.level] || '神聖同盟'}！`, true);
+        }
+    }
+
+    function feedCat() { adjustPetStat('cat', 'fullness', 25, "🥫 餵食了 Momo 貓罐頭！"); }
+    function playCat() { adjustPetStat('cat', 'happiness', 30, "✨ 用激光逗貓棒逗弄了 Momo！"); }
+    function feedDragon() { 
+        adjustPetStat('dragon', 'fullness', 30, "💎 給大龍 Barnaby 餵食了高能礦石！");
+        adjustPetStat('dragon', 'clean', -10, ""); 
+    }
+    function brushDragon() { adjustPetStat('dragon', 'clean', 35, "🧹 拿大刷子幫大龍刷洗全身鱗片！"); }
+
+    function adjustPetStat(pet, stat, val, logMsg) {
+        state[pet][stat] = Math.min(100, Math.max(0, state[pet][stat] + val));
+        if (logMsg) appendLog(logMsg);
+        addBondXp(Math.abs(val) / 2);
+        refreshStatsUI();
+    }
+
+    function triggerInteraction() {
+        const rand = Math.random();
+        if (rand < 0.33) {
+            appendLog("💕【同步聯動】Momo 踩在 Barnaby 的頭上假裝自己是萬獸之王！雙方心情大好！");
+            adjustPetStat('cat', 'happiness', 15, "");
+            addBondXp(20);
+        } else if (rand < 0.66) {
+            appendLog("🔥【同步聯動】Barnaby 對著天空噴火，Momo 興奮地用爪子去抓火苗，差點燒到鬍鬚！");
+            adjustPetStat('cat', 'happiness', 10, "");
+            adjustPetStat('dragon', 'fullness', -5, "");
+            addBondXp(15);
+        } else {
+            appendLog("💤【同步聯動】兩隻寵物蜷縮在浮空島中央的巨樹下一起打了個午盹，肚子發出呼嚕聲。");
+            adjustPetStat('cat', 'fullness', -5, "");
+            adjustPetStat('dragon', 'fullness', -5, "");
+            addBondXp(30);
+        }
+        showBubble('cat-bubble', "喵哈哈！", 2000);
+        showBubble('dragon-bubble', "吼嗚~", 2000);
+    }
+
+    function showBubble(id, text, duration) {
+        const bubble = document.getElementById(id);
+        bubble.innerText = text;
+        bubble.style.opacity = 1;
+        
+        const sprite = id.startsWith('cat') ? document.getElementById('cat-sprite') : document.getElementById('dragon-sprite');
+        bubble.style.left = `${sprite.offsetLeft + 10}px`;
+        bubble.style.top = `${sprite.offsetTop - 30}px`;
+
+        setTimeout(() => { bubble.style.opacity = 0; }, duration);
+    }
+
+    function startRoamingAI() {
+        setInterval(() => {
+            if (battleState.inBattle) return; 
+            
+            movePetRandomly('cat-sprite', 'cat', 250, 650);
+            movePetRandomly('dragon-sprite', 'dragon', 50, 450);
+
+            if (Math.random() < 0.25) showBubble('cat-bubble', Math.random() < 0.5 ? "愚蠢的人類喵~" : "肚子餓了..", 1500);
+            if (Math.random() < 0.25) showBubble('dragon-bubble', Math.random() < 0.5 ? "呼嚕嚕.." : "想去探險！", 1500);
+
+        }, 4000);
+    }
+
+    function movePetRandomly(elementId, stateKey, minX, maxX) {
+        const el = document.getElementById(elementId);
+        const nextX = Math.floor(minX + Math.random() * (maxX - minX));
+        
+        if (nextX > state[stateKey].currentX) {
+            el.classList.remove('face-left');
+            el.classList.add('face-right');
+        } else {
+            el.classList.remove('face-right');
+            el.classList.add('face-left');
+        }
+        
+        state[stateKey].currentX = nextX;
+        el.style.left = `${nextX}px`;
+    }
+
+    function openShop() {
+        const list = document.getElementById('shop-items-list');
+        list.innerHTML = '';
+        shopItemsConfig.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'shop-item-row';
+            row.innerHTML = `
+                <div><b>${item.name}</b> <span style="color:#a0aec0;">(${item.desc})</span></div>
+                <button class="shop-buy-btn" onclick="buyShopItem('${item.action}', ${item.price})">🪙 ${item.price}</button>
+            `;
+            list.appendChild(row);
+        });
+        document.getElementById('shop-screen').style.display = 'block';
+    }
+
+    function closeShop() { document.getElementById('shop-screen').style.display = 'none'; }
+
+    function buyShopItem(action, price) {
+        if (state.gold < price) {
+            alert("浮空島物流提醒：您的金幣餘額不足！快去探索秘境熔煉神裝吧。");
+            return;
+        }
+        gainGold(-price);
+        window[action](); 
+        openShop(); 
+    }
+
+    // 啟動指定秘境關卡
+    function enterBattleStage(questId) {
+        battleState.inBattle = true;
+        const currentWorld = worldsConfig.find(w => w.id === questId) || worldsConfig[0];
+        battleState.currentQuestData = currentWorld;
+
+        let totalBuff = 1.0;
+        if (state.cat.fullness > 50 && state.cat.happiness > 50) totalBuff += 0.15;
+        if (state.dragon.fullness > 50 && state.dragon.clean > 50) totalBuff += 0.15;
+        totalBuff += (state.bond.level * 0.05); 
+
+        let equipDmg = 20; 
+        let equipHp = 100;
+        Object.keys(state.equipment).forEach(key => {
+            const eq = state.equipment[key];
+            if (eq) {
+                if (eq.mainStat === 'dmg') equipDmg += eq.mainVal;
+                if (eq.mainStat === 'hp') equipHp += eq.mainVal;
+            }
+        });
+
+        battleState.playerMaxHp = Math.floor(equipHp * totalBuff);
+        battleState.playerHp = battleState.playerMaxHp;
+        
+        // 載入所選秘境的怪物數值
+        document.getElementById('adventure-title-text').innerText = `🌌 正在開拓：${currentWorld.name}`;
+        document.getElementById('enemy-name').innerText = `😈首領: ${currentWorld.boss}`;
+        
+        // 加上些微随機波動增加趣味性
+        const fluctuation = 0.9 + Math.random() * 0.2;
+        battleState.enemyMaxHp = Math.floor(currentWorld.hp * fluctuation);
+        battleState.enemyHp = battleState.enemyMaxHp;
+        battleState.enemyBaseDmg = Math.floor(currentWorld.dmg * fluctuation);
+
+        // 初始化隨機裝備副屬性
+        battleState.critChance = 5;
+        battleState.vampRate = 0;
+        battleState.dodgeChance = 0;
+        battleState.goldBonus = 0;
+        
+        Object.keys(state.equipment).forEach(key => {
+            const eq = state.equipment[key];
+            if (eq && eq.subStats) {
+                eq.subStats.forEach(s => {
+                    if (s.key === "crit") battleState.critChance += s.val;
+                    if (s.key === "vamp") battleState.vampRate += s.val;
+                    if (s.key === "dodge") battleState.dodgeChance += s.val;
+                    if (s.key === "goldBonus") battleState.goldBonus += s.val;
+                });
+            }
+        });
+
+        document.getElementById('battle-buff-info').innerText = `⚡ 戰力加成:${Math.floor(totalBuff*100)}%`;
+        document.getElementById('adventure-screen').style.display = 'flex';
+        document.getElementById('battle-log').innerHTML = '';
+        
+        updateBattleHpBars();
+        appendBattleLog(`⚔️ 穿越時空裂縫！成功抵達【${currentWorld.name}】，巨怪【${currentWorld.boss}】發出咆哮！`);
+        
+        document.getElementById('btn-combo').disabled = false;
+        battleState.isPlayerTurn = true;
+    }
+
+    function updateBattleHpBars() {
+        const pPercent = (battleState.playerHp / battleState.playerMaxHp) * 100;
+        const ePercent = (battleState.enemyHp / battleState.enemyMaxHp) * 100;
+        
+        document.getElementById('player-hp').style.width = `${pPercent}%`;
+        document.getElementById('player-hp-txt').innerText = `${battleState.playerHp} / ${battleState.playerMaxHp}`;
+        document.getElementById('enemy-hp').style.width = `${ePercent}%`;
+        document.getElementById('enemy-hp-txt').innerText = `${battleState.enemyHp} / ${battleState.enemyMaxHp}`;
+    }
+
+    function appendBattleLog(text) {
+        const bLog = document.getElementById('battle-log');
+        bLog.innerHTML += `<div>${text}</div>`;
+        bLog.scrollTop = bLog.scrollHeight;
+    }
+
+    function playerAttackCombo() {
+        if (!battleState.isPlayerTurn || !battleState.inBattle) return;
+        document.getElementById('btn-combo').disabled = true;
+
+        let baseDmg = 15;
+        if (state.equipment.catWeapon) baseDmg += state.equipment.catWeapon.mainVal * 0.4;
+        if (state.equipment.dragonWeapon) baseDmg += state.equipment.dragonWeapon.mainVal * 0.6;
+        
+        let isCrit = Math.random() * 100 < battleState.critChance;
+        let finalDmg = Math.floor(baseDmg * (0.9 + Math.random() * 0.2));
+        if (isCrit) finalDmg = Math.floor(finalDmg * 2.0);
+
+        const fire = document.getElementById('effect-fire');
+        const claw = document.getElementById('effect-claw');
+        fire.style.width = "250px"; fire.style.opacity = 1;
+        claw.style.opacity = 1;
+
+        setTimeout(() => {
+            fire.style.width = "0px"; fire.style.opacity = 0;
+            claw.style.opacity = 0;
+        }, 300);
+
+        battleState.enemyHp = Math.max(0, battleState.enemyHp - finalDmg);
+        let logStr = `💥 Momo與Barnaby協同出擊！使出火爪連擊造成 <span style="color:#fc8181; font-weight:bold;">${finalDmg}</span> 點傷害！${isCrit ? ' (🔥暴擊破防!)' : ''}`;
+        
+        if (battleState.vampRate > 0) {
+            let vampHeal = Math.floor(finalDmg * (battleState.vampRate / 100));
+            battleState.playerHp = Math.min(battleState.playerMaxHp, battleState.playerHp + vampHeal);
+            logStr += ` 🩸神裝吸血恢復了 ${vampHeal} HP。`;
+        }
+        
+        appendBattleLog(logStr);
+        updateBattleHpBars();
+
+        if (battleState.enemyHp <= 0) {
+            handleBattleVictory();
+        } else {
+            battleState.isPlayerTurn = false;
+            setTimeout(enemyAttackPhase, 1000);
+        }
+    }
+
+    function enemyAttackPhase() {
+        if (!battleState.inBattle) return;
+
+        let isDodge = Math.random() * 100 < battleState.dodgeChance;
+        if (isDodge) {
+            appendBattleLog(`💨 Momo使了個眼神，大龍輕巧側身，<span style="color:#63b3ed; font-weight:bold;">閃避</span>了怪物的尾擊！`);
+        } else {
+            let dmg = Math.floor(battleState.enemyBaseDmg * (0.85 + Math.random() * 0.3));
+            battleState.playerHp = Math.max(0, battleState.playerHp - dmg);
+            appendBattleLog(`🤢 首領發動核心猛擊，對龍貓聯軍造成了 <span style="color:#e53e3e;">${dmg}</span> 點碎骨傷害。`);
+            updateBattleHpBars();
+        }
+
+        if (battleState.playerHp <= 0) {
+            handleBattleDefeat();
+        } else {
+            battleState.isPlayerTurn = true;
+            document.getElementById('btn-combo').disabled = false;
+        }
+    }
+
+    function handleBattleVictory() {
+        const worldData = battleState.currentQuestData;
+        appendBattleLog(`👑 征服成功！【${worldData.name}】首領已被徹底驅逐！`);
+        
+        // 結算該秘境對應的金幣獎勵
+        let goldReward = Math.floor(worldData.gold * (0.9 + Math.random() * 0.3));
+        if (battleState.goldBonus > 0) {
+            goldReward = Math.floor(goldReward * (1 + battleState.goldBonus / 100));
+        }
+        gainGold(goldReward);
+
+        // 生成戰利品神裝
+        const lootItem = generateRandomEquipment();
+        pushToBag(lootItem);
+
+        // 扣除寵物體力
+        state.cat.fullness = Math.max(10, state.cat.fullness - 10);
+        state.cat.happiness = Math.max(10, state.cat.happiness - 8);
+        state.dragon.fullness = Math.max(10, state.dragon.fullness - 14);
+        state.dragon.clean = Math.max(10, state.dragon.clean - 15);
+
+        appendBattleLog(`🎁 獲得該秘境專屬金幣 +${goldReward}，並在古老寶箱中拆出：【${lootItem.rarity}】${lootItem.name}！`);
+        
+        setTimeout(() => { exitBattle(true); }, 2500);
+    }
+
+    function handleBattleDefeat() {
+        appendBattleLog(`❌ 龍貓聯軍體力不支倒下了！被迫使用了撤退傳送水晶...`, true);
+        setTimeout(() => { exitBattle(false); }, 2000);
+    }
+
+    function exitBattle(isWin) {
+        battleState.inBattle = false;
+        document.getElementById('adventure-screen').style.display = 'none';
+        
+        if (isWin) {
+            appendLog(`【秘境凱旋】成功通關秘境！新裝備已安全存入側邊控制面板的戰利品背包中。`);
+        } else {
+            appendLog("【秘境失利】全體撤回浮空島修養，快餵食罐頭或穿上更強的神裝再戰！", true);
+        }
+        
+        document.getElementById('cat-sprite').style.left = "350px";
+        document.getElementById('dragon-sprite').style.left = "150px";
+        state.cat.currentX = 350;
+        state.dragon.currentX = 150;
+
+        refreshStatsUI();
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>
